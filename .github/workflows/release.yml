@@ -49,9 +49,13 @@ jobs:
         uses: goreleaser/goreleaser-action@v6
         with:
           version: "~> v2"
-          args: release --clean
+          # Keep Linux packages (nFPM) and Homebrew tap gated until the repo goes public.
+          # Flip repository variable PUBLISH_PUBLIC=true (and set secret HOMEBREW_TAP_TOKEN) to enable.
+          args: ${{ vars.PUBLISH_PUBLIC == 'true' && 'release --clean' || 'release --clean --skip=nfpm,homebrew' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          PUBLISH_PUBLIC: ${{ vars.PUBLISH_PUBLIC || 'false' }}
       - name: Attest build provenance for release archives
         uses: actions/attest-build-provenance@v2
         with:
@@ -59,6 +63,14 @@ jobs:
             dist/*.tar.gz
             dist/*.zip
             dist/checksums.txt
+      - name: Attest build provenance for Linux packages
+        if: vars.PUBLISH_PUBLIC == 'true'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/*.deb
+            dist/*.rpm
+            dist/*.apk
 
   release-container:
     needs: verify
