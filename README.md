@@ -40,7 +40,7 @@ docker pull ghcr.io/shieldswarm/cli:latest
 docker run --rm ghcr.io/shieldswarm/cli:latest version
 ```
 
-### From Source (Go 1.24+)
+### From Source (Go 1.27.5+)
 
 ```sh
 go install github.com/shieldswarm/cli/cmd/shieldswarm@latest
