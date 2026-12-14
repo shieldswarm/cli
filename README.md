@@ -2,6 +2,56 @@
 
 The official command-line interface for ShieldSwarm CI/CD and workspace automation.
 
+## Installation
+
+### Install Script (macOS & Linux)
+
+Downloads the release archive for your OS/architecture and verifies its SHA-256 checksum against `checksums.txt`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/shieldswarm/cli/main/install.sh | sh
+```
+
+Pin a version or choose an install directory:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/shieldswarm/cli/main/install.sh | sh -s -- -v v0.1.0 -b /usr/local/bin
+```
+
+### Prebuilt Binaries
+
+Download the archive for your OS and architecture (`linux`, `darwin`, `windows` for `amd64` and `arm64`) from [GitHub Releases](https://github.com/shieldswarm/cli/releases), extract the `shieldswarm` binary, and move it into a directory on your `PATH` (for example `/usr/local/bin`):
+
+```sh
+# Example for macOS (Apple Silicon) — replace VERSION, OS, and ARCH as needed
+VERSION="0.1.0"
+curl -fsSL "https://github.com/shieldswarm/cli/releases/download/v${VERSION}/shieldswarm_${VERSION}_darwin_arm64.tar.gz" | tar -xz shieldswarm
+sudo mv shieldswarm /usr/local/bin/
+```
+
+See [Releases & Verification](#releases--verification) to verify checksums and SLSA build provenance attestations.
+
+### Container Image
+
+Multi-arch distroless images (`linux/amd64`, `linux/arm64`) are published to GitHub Container Registry:
+
+```sh
+docker pull ghcr.io/shieldswarm/cli:latest
+docker run --rm ghcr.io/shieldswarm/cli:latest version
+```
+
+### From Source (Go 1.24+)
+
+```sh
+go install github.com/shieldswarm/cli/cmd/shieldswarm@latest
+```
+
+Verify the installation:
+
+```sh
+shieldswarm version
+```
+
 ## Authentication
 
 Create a least-privilege **Service Account** in **Workspace settings › Service accounts** (for SBOM uploads, grant `SBOMs: Write`), generate an API key (`ssw_sa_…`), and expose it via environment variable:

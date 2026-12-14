@@ -37,6 +37,48 @@ archives:
           - zip
     name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
 
+# Native Linux packages (.deb, .rpm, .apk).
+# Skipped by release.yml until repository variable PUBLISH_PUBLIC=true.
+nfpms:
+  - id: default
+    package_name: shieldswarm
+    ids:
+      - shieldswarm
+    vendor: ShieldSwarm
+    homepage: https://shieldswarm.com
+    maintainer: ShieldSwarm <releases@shieldswarm.com>
+    description: Official command-line interface for ShieldSwarm CI/CD and workspace automation.
+    license: Apache-2.0
+    bindir: /usr/bin
+    file_name_template: "{{ .ConventionalFileName }}"
+    formats:
+      - deb
+      - rpm
+      - apk
+
+# Homebrew Cask tap (brew install shieldswarm/tap/shieldswarm).
+# Skipped until repository variable PUBLISH_PUBLIC=true and secret HOMEBREW_TAP_TOKEN is set.
+homebrew_casks:
+  - name: shieldswarm
+    ids:
+      - default
+    binaries:
+      - shieldswarm
+    homepage: https://shieldswarm.com
+    description: Official command-line interface for ShieldSwarm CI/CD and workspace automation
+    license: Apache-2.0
+    directory: Casks
+    repository:
+      owner: shieldswarm
+      name: homebrew-tap
+      branch: main
+      token: '{{ envOrDefault "HOMEBREW_TAP_TOKEN" "" }}'
+    commit_author:
+      name: shieldswarm-bot
+      email: releases@shieldswarm.com
+    commit_msg_template: "Brew cask update for {{ .ProjectName }} version {{ .Tag }}"
+    skip_upload: '{{ if and (eq (envOrDefault "PUBLISH_PUBLIC" "false") "true") (ne (envOrDefault "HOMEBREW_TAP_TOKEN" "") "") }}auto{{ else }}true{{ end }}'
+
 checksum:
   name_template: "checksums.txt"
   algorithm: sha256
