@@ -41,10 +41,10 @@ checksum:
   name_template: "checksums.txt"
   algorithm: sha256
 
+release:
+  # Release Please creates the GitHub Release and its changelog;
+  # GoReleaser attaches binaries and checksums without overwriting the release body.
+  mode: keep-existing
+
 changelog:
-  sort: asc
-  filters:
-    exclude:
-      - "^docs:"
-      - "^test:"
-      - "^chore:"
+  disable: true
