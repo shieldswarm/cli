@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/shieldswarm/cli/compare/v1.0.0...v1.1.0) (2026-12-15)
+
+
+### Features
+
+* **sbom:** rename --hostname to --endpoint and allow host/path endpoints ([#6](https://github.com/shieldswarm/cli/issues/6)) ([2e7f06d](https://github.com/shieldswarm/cli/commit/2e7f06d57a3bd8b3d3a201c3d93ddc3071c943a5))
+
 ## 1.0.0 (2026-12-14)
 
 
