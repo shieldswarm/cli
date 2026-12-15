@@ -79,7 +79,8 @@ Uploads a CycloneDX JSON (1.4–1.7) or SPDX JSON (2.2–2.3) SBOM. Uncompressed
 shieldswarm sbom upload \
   --file sbom.cdx.json \
   --subject github.com/acme/api \
-  --hostname api.acme.com
+  --endpoint api.acme.com \
+  --endpoint api.acme.com/auth
 ```
 
 In **GitHub Actions** and **GitLab CI**, `--subject` and `--git-sha` are automatically inferred from CI environment variables (`GITHUB_REPOSITORY`, `GITHUB_SHA`, `CI_PROJECT_PATH`, `CI_COMMIT_SHA`) when `--subject-kind` is `repository` (default).
@@ -90,7 +91,7 @@ You can also stream from stdin using `--file -`:
 syft dir:. -o cyclonedx-json | shieldswarm sbom upload \
   --file - \
   --subject github.com/acme/api \
-  --hostname api.acme.com
+  --endpoint api.acme.com
 ```
 
 ### `shieldswarm sbom list`
@@ -124,7 +125,7 @@ Verifies your API key and displays the workspace, regional Data Zone origin, tok
   run: |
     shieldswarm sbom upload \
       --file sbom.cdx.json \
-      --hostname api.example.com
+      --endpoint api.example.com
 ```
 
 ### GitLab CI
@@ -138,7 +139,7 @@ upload_sbom:
   variables:
     SHIELDSWARM_WORKSPACE: "<workspace-uuid>"
   script:
-    - shieldswarm sbom upload --file sbom.cdx.json --hostname api.example.com
+    - shieldswarm sbom upload --file sbom.cdx.json --endpoint api.example.com
 ```
 
 *(Configure `SHIELDSWARM_API_KEY` as a masked CI/CD variable in GitLab.)*

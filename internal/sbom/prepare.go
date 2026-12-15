@@ -19,8 +19,8 @@ const (
 	MaxWireBytes = 3_000_000
 	// MaxRawBytes matches Prospector's 64 MiB decompressed document limit.
 	MaxRawBytes = 64 << 20
-	// MaxHostnames matches Regional's per-upload hostname limit.
-	MaxHostnames = 20
+	// MaxEndpoints matches Regional's per-upload endpoint limit.
+	MaxEndpoints = 20
 )
 
 var (
@@ -141,31 +141,61 @@ func NormalizeGitSHA(raw string) (string, error) {
 	return v, nil
 }
 
-// NormalizeHostnames splits comma-separated inputs, trims/lowercases/deduplicates
-// hostnames, and enforces the 1..MaxHostnames bound.
-func NormalizeHostnames(inputs []string) ([]string, error) {
-	var hosts []string
+// NormalizeEndpoints splits comma-separated inputs, normalizes each public
+// endpoint (host or host/path, e.g. api.example.com or api.example.com/auth),
+// deduplicates them, and enforces the 1..MaxEndpoints bound.
+func NormalizeEndpoints(inputs []string) ([]string, error) {
+	var endpoints []string
 	for _, entry := range inputs {
 		for _, part := range strings.Split(entry, ",") {
-			h := strings.TrimSuffix(strings.ToLower(strings.TrimSpace(part)), ".")
-			if h == "" {
+			raw := strings.TrimSpace(part)
+			if raw == "" {
 				continue
 			}
-			if len(h) > 253 {
-				return nil, fmt.Errorf("invalid hostname %q: exceeds 253 characters", h)
+			ep, err := normalizeEndpoint(raw)
+			if err != nil {
+				return nil, err
 			}
-			if !slices.Contains(hosts, h) {
-				hosts = append(hosts, h)
+			if !slices.Contains(endpoints, ep) {
+				endpoints = append(endpoints, ep)
 			}
 		}
 	}
-	if len(hosts) == 0 {
-		return nil, errors.New("at least one public hostname is required (pass --hostname api.example.com)")
+	if len(endpoints) == 0 {
+		return nil, errors.New("at least one public endpoint is required (pass --endpoint api.example.com or --endpoint api.example.com/auth)")
 	}
-	if len(hosts) > MaxHostnames {
-		return nil, fmt.Errorf("too many hostnames (%d): at most %d allowed per upload", len(hosts), MaxHostnames)
+	if len(endpoints) > MaxEndpoints {
+		return nil, fmt.Errorf("too many endpoints (%d): at most %d allowed per upload", len(endpoints), MaxEndpoints)
 	}
-	return hosts, nil
+	return endpoints, nil
+}
+
+func normalizeEndpoint(raw string) (string, error) {
+	if strings.Contains(raw, "://") {
+		return "", fmt.Errorf("invalid endpoint %q: omit the URL scheme (use e.g. api.example.com or api.example.com/auth)", raw)
+	}
+	if strings.ContainsAny(raw, "?# \t\r\n") {
+		return "", fmt.Errorf("invalid endpoint %q: query strings, fragments, and whitespace are not allowed", raw)
+	}
+	host, path, hasPath := strings.Cut(raw, "/")
+	host = strings.TrimSuffix(strings.ToLower(host), ".")
+	if host == "" {
+		return "", fmt.Errorf("invalid endpoint %q: hostname is required", raw)
+	}
+	result := host
+	if hasPath {
+		trimmedPath := strings.TrimRight(path, "/")
+		if trimmedPath != "" {
+			if strings.HasPrefix(trimmedPath, "/") || strings.Contains(trimmedPath, "//") {
+				return "", fmt.Errorf("invalid endpoint %q: empty path segment", raw)
+			}
+			result = host + "/" + trimmedPath
+		}
+	}
+	if len(result) > 253 {
+		return "", fmt.Errorf("invalid endpoint %q: exceeds 253 characters", raw)
+	}
+	return result, nil
 }
 
 // NormalizeRequestID validates an optional UUID or generates a fresh UUID v4.
