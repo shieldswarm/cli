@@ -119,14 +119,29 @@ Verifies your API key and displays the workspace, regional Data Zone origin, tok
     output-file: sbom.cdx.json
 
 - name: Upload SBOM to ShieldSwarm
-  env:
-    SHIELDSWARM_API_KEY: ${{ secrets.SHIELDSWARM_API_KEY }}
-    SHIELDSWARM_WORKSPACE: ${{ vars.SHIELDSWARM_WORKSPACE }}
-  run: |
-    shieldswarm sbom upload \
-      --file sbom.cdx.json \
-      --endpoint api.example.com
+  uses: shieldswarm/sbom-action@v1
+  with:
+    api-key: ${{ secrets.SHIELDSWARM_API_KEY }}
+    workspace: ${{ vars.SHIELDSWARM_WORKSPACE }}
+    file: sbom.cdx.json
+    endpoints: api.example.com
 ```
+
+For a container image SBOM, set `subject-kind: image` and the image `subject`:
+
+```yaml
+- name: Upload container image SBOM
+  uses: shieldswarm/sbom-action@v1
+  with:
+    api-key: ${{ secrets.SHIELDSWARM_API_KEY }}
+    workspace: ${{ vars.SHIELDSWARM_WORKSPACE }}
+    file: image.cdx.json
+    subject-kind: image
+    subject: ghcr.io/acme/api
+    endpoints: api.example.com
+```
+
+[`shieldswarm/sbom-action`](https://github.com/shieldswarm/sbom-action) downloads a pinned CLI release, verifies its checksum, and runs the upload. See its README for all inputs and outputs.
 
 ### GitLab CI
 
