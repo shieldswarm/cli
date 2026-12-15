@@ -67,12 +67,17 @@ func TestNormalizeHelpers(t *testing.T) {
 		t.Fatal("expected error for tagged subject key")
 	}
 
-	hosts, err := NormalizeHostnames([]string{"API.Example.com., app.example.com", "api.example.com"})
-	if err != nil || !slices.Equal(hosts, []string{"api.example.com", "app.example.com"}) {
-		t.Fatalf("NormalizeHostnames = %v, %v", hosts, err)
+	endpoints, err := NormalizeEndpoints([]string{"API.Example.com., app.example.com/Auth/", "api.example.com/", "app.example.com/Auth"})
+	if err != nil || !slices.Equal(endpoints, []string{"api.example.com", "app.example.com/Auth"}) {
+		t.Fatalf("NormalizeEndpoints = %v, %v", endpoints, err)
 	}
-	if _, err := NormalizeHostnames(nil); err == nil {
-		t.Fatal("expected error for missing hostnames")
+	if _, err := NormalizeEndpoints(nil); err == nil {
+		t.Fatal("expected error for missing endpoints")
+	}
+	for _, bad := range []string{"https://api.example.com", "api.example.com/auth?x=1", "api.example.com//auth", "/auth"} {
+		if _, err := NormalizeEndpoints([]string{bad}); err == nil {
+			t.Fatalf("expected error for invalid endpoint %q", bad)
+		}
 	}
 
 	reqID, err := NormalizeRequestID("")

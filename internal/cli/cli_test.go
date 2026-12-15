@@ -130,7 +130,7 @@ func TestSBOMUploadAutoDetectsGitHubActionsAndCompresses(t *testing.T) {
 		"--api-url", controlURL,
 		"sbom", "upload",
 		"--file", sbomFile,
-		"--hostname", "api.acme.example",
+		"--endpoint", "api.acme.example/auth",
 	}, Deps{
 		Out:    &out,
 		ErrOut: &errOut,
@@ -138,6 +138,9 @@ func TestSBOMUploadAutoDetectsGitHubActionsAndCompresses(t *testing.T) {
 	})
 	if code != ExitOK {
 		t.Fatalf("exit code = %d, stderr = %s", code, errOut.String())
+	}
+	if len(captured.Hostnames) != 1 || captured.Hostnames[0] != "api.acme.example/auth" {
+		t.Fatalf("unexpected captured endpoints: %v", captured.Hostnames)
 	}
 	if captured.Subject.Kind != "repository" || captured.Subject.Key != "github.com/acme/api" {
 		t.Fatalf("unexpected captured subject: %+v", captured.Subject)
@@ -163,7 +166,7 @@ func TestSBOMUploadFailsClearlyWithoutCapability(t *testing.T) {
 		"sbom", "upload",
 		"--file", "-",
 		"--subject", "github.com/acme/api",
-		"--hostname", "api.acme.example",
+		"--endpoint", "api.acme.example",
 	}, Deps{
 		In:     strings.NewReader(`{"bomFormat":"CycloneDX","specVersion":"1.6","components":[]}`),
 		Out:    &out,

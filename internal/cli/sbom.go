@@ -31,7 +31,7 @@ func (a *app) newSBOMUploadCmd() *cobra.Command {
 		subjectKind string
 		subjectKey  string
 		gitSHA      string
-		hostnames   []string
+		endpoints   []string
 		requestID   string
 	)
 
@@ -75,7 +75,7 @@ specified.
 				return UsageError{Err: err}
 			}
 
-			normHosts, err := sbom.NormalizeHostnames(hostnames)
+			normEndpoints, err := sbom.NormalizeEndpoints(endpoints)
 			if err != nil {
 				return UsageError{Err: err}
 			}
@@ -106,7 +106,7 @@ specified.
 				Subject:   api.SBOMSubject{Kind: normKind, Key: normKey},
 				GitSHA:    normSHA,
 				Document:  prepared.Data,
-				Hostnames: normHosts,
+				Hostnames: normEndpoints,
 			})
 			if err != nil {
 				return err
@@ -133,7 +133,7 @@ specified.
 			fmt.Fprintf(a.deps.Out, "  Format:        %s %s\n", doc.Format, doc.SpecVersion)
 			fmt.Fprintf(a.deps.Out, "  Components:    %d (%d unidentified)\n", doc.Components, doc.UnidentifiedComponents)
 			fmt.Fprintf(a.deps.Out, "  Open findings: %d\n", result.OpenFindings)
-			fmt.Fprintf(a.deps.Out, "  Hostnames:     %s\n", strings.Join(doc.Hostnames, ", "))
+			fmt.Fprintf(a.deps.Out, "  Endpoints:     %s\n", strings.Join(doc.Hostnames, ", "))
 			fmt.Fprintf(a.deps.Out, "  Current:       %t\n", doc.Current)
 			return nil
 		},
@@ -144,7 +144,7 @@ specified.
 	flags.StringVar(&subjectKind, "subject-kind", "repository", "Subject kind: repository or image")
 	flags.StringVar(&subjectKey, "subject", "", "Subject key without tag or digest, e.g. github.com/acme/api (auto-detected in CI)")
 	flags.StringVar(&gitSHA, "git-sha", "", "40- or 64-character hex commit SHA (auto-detected in CI)")
-	flags.StringSliceVarP(&hostnames, "hostname", "H", nil, "Public hostname served by this software (repeatable or comma-separated, 1-20)")
+	flags.StringSliceVarP(&endpoints, "endpoint", "e", nil, "Public endpoint served by this software, e.g. api.example.com or api.example.com/auth (repeatable or comma-separated, 1-20)")
 	flags.StringVar(&requestID, "request-id", "", "Optional UUID idempotency key (auto-generated if omitted)")
 	return cmd
 }
@@ -201,7 +201,7 @@ func (a *app) newSBOMListCmd() *cobra.Command {
 				return nil
 			}
 			tw := tabwriter.NewWriter(a.deps.Out, 0, 0, 2, ' ', 0)
-			fmt.Fprintln(tw, "ID\tSUBJECT\tFORMAT\tCOMPONENTS\tCURRENT\tHOSTNAMES")
+			fmt.Fprintln(tw, "ID\tSUBJECT\tFORMAT\tCOMPONENTS\tCURRENT\tENDPOINTS")
 			for _, item := range page.Items {
 				fmt.Fprintf(tw, "%s\t%s\t%s %s\t%d\t%t\t%s\n",
 					item.ID,
