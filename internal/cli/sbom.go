@@ -144,7 +144,7 @@ specified.
 	flags.StringVar(&subjectKind, "subject-kind", "repository", "Subject kind: repository or image")
 	flags.StringVar(&subjectKey, "subject", "", "Subject key without tag or digest, e.g. github.com/acme/api (auto-detected in CI)")
 	flags.StringVar(&gitSHA, "git-sha", "", "40- or 64-character hex commit SHA (auto-detected in CI)")
-	flags.StringSliceVarP(&endpoints, "endpoint", "e", nil, "Public endpoint served by this software, e.g. api.example.com or api.example.com/auth (repeatable or comma-separated, 1-20)")
+	flags.StringSliceVarP(&endpoints, "endpoint", "e", nil, "Public hostname served by this software, e.g. api.example.com, with no scheme or path (repeatable or comma-separated, 1-20)")
 	flags.StringVar(&requestID, "request-id", "", "Optional UUID idempotency key (auto-generated if omitted)")
 	return cmd
 }

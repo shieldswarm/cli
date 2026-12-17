@@ -80,8 +80,10 @@ shieldswarm sbom upload \
   --file sbom.cdx.json \
   --subject github.com/acme/api \
   --endpoint api.acme.com \
-  --endpoint api.acme.com/auth
+  --endpoint auth.acme.com
 ```
+
+Each `--endpoint` is a public hostname, such as `api.acme.com`, with no scheme or path. Repeat the flag or separate hostnames with commas (1–20 per upload).
 
 In **GitHub Actions** and **GitLab CI**, `--subject` and `--git-sha` are automatically inferred from CI environment variables (`GITHUB_REPOSITORY`, `GITHUB_SHA`, `CI_PROJECT_PATH`, `CI_COMMIT_SHA`) when `--subject-kind` is `repository` (default).
 

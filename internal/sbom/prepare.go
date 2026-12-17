@@ -162,7 +162,7 @@ func NormalizeEndpoints(inputs []string) ([]string, error) {
 		}
 	}
 	if len(endpoints) == 0 {
-		return nil, errors.New("at least one public endpoint is required (pass --endpoint api.example.com or --endpoint api.example.com/auth)")
+		return nil, errors.New("at least one public endpoint is required (pass a hostname, e.g. --endpoint api.example.com)")
 	}
 	if len(endpoints) > MaxEndpoints {
 		return nil, fmt.Errorf("too many endpoints (%d): at most %d allowed per upload", len(endpoints), MaxEndpoints)
@@ -172,7 +172,7 @@ func NormalizeEndpoints(inputs []string) ([]string, error) {
 
 func normalizeEndpoint(raw string) (string, error) {
 	if strings.Contains(raw, "://") {
-		return "", fmt.Errorf("invalid endpoint %q: omit the URL scheme (use e.g. api.example.com or api.example.com/auth)", raw)
+		return "", fmt.Errorf("invalid endpoint %q: omit the URL scheme (use a hostname, e.g. api.example.com)", raw)
 	}
 	if strings.ContainsAny(raw, "?# \t\r\n") {
 		return "", fmt.Errorf("invalid endpoint %q: query strings, fragments, and whitespace are not allowed", raw)
